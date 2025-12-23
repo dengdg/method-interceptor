@@ -1,0 +1,109 @@
+<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+    <!-- Unique identifier of the plugin. It should be FQN. It cannot be changed between the plugin versions. -->
+    <id>com.zach.method-interceptor-plugin</id>
+
+    <!-- Public plugin name should be written in Title Case.
+         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-name -->
+    <name>Method Interceptor</name>
+
+    <!-- A displayed Vendor name or Organization ID displayed on the Plugins Page. -->
+    <vendor url="https://www.zach.com">zach_salt@126.com</vendor>
+
+    <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
+         Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-description -->
+    <description><![CDATA[
+                    <p>插件主要用于拦截当前项目中制指定方法的允许接口</p>
+                    <p>插件主要用于拦截当前项目中制指定方法的允许接口</p>
+                    <p>插件主要用于拦截当前项目中制指定方法的允许接口</p>
+                    <p>插件主要用于拦截当前项目中制指定方法的允许接口</p>
+                    <p>插件主要用于拦截当前项目中制指定方法的允许接口</p>
+                    <p>插件主要用于拦截当前项目中制指定方法的允许接口</p>
+                    <p>插件主要用于拦截当前项目中制指定方法的允许接口</p>
+               ]]>
+    </description>
+
+    <!-- Product and plugin compatibility requirements.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+
+    <!-- Extension points defined by the plugin.
+         Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
+    <extensions defaultExtensionNs="com.intellij">
+
+        <!-- 注册配置项：指向 InterceptorConfigurable 类 -->
+        <!--        <applicationConfigurable-->
+        <!--                instance="com.zach.plugin.InterceptorConfigurable"-->
+        <!--                id="InterceptorConfigurable"-->
+        <!--                displayName="Java 方法拦截与 Mock"-->
+        <!--                groupId="tools"-->
+        <!--                 order="last"/>   -->
+
+        <projectConfigurable
+                instance="com.zach.plugin.InterceptorConfigurable"
+                id="InterceptorConfigurable"
+                displayName="Java 方法拦截与 Mock"
+                groupId="tools"
+                order="last"/>
+
+        <runConfigurationExtension
+                implementation="com.zach.plugin.MethodInterceptorRunConfigurationExtension"/>
+
+        <!-- 注册通知组 -->
+        <!-- 与代码中使用的ID一致 -->
+        <!-- 展示方式：气球弹窗 -->
+        <!-- 事件日志中的组标题（可选） -->
+        <notificationGroup
+                id="MyPluginNotificationGroup"
+                displayType="BALLOON"
+        />
+        <!--        <projectSettings service="com.zach.MySettingsService"/>-->
+        <!--        <backgroundPostStartupActivity implementation="com.zach.MyStartupActivity"/>-->
+        <!--        <notificationGroup id="Lombok plugin" displayType="BALLOON" bundle="messages.LombokBundle" key="notification.group.lombok"/>-->
+
+    </extensions>
+
+    <projectListeners>
+        <!-- 注册执行监听器，监听进程启动 -->
+        <listener class="com.zach.plugin.listener.MyExecutionListener" topic="com.intellij.execution.ExecutionListener"/>
+    </projectListeners>
+
+    <actions>
+        <!--定义一个Action动作，放在Tool Menu中的最后-->
+        <action class="com.zach.plugin.action.LogPathDemoAction"
+                text="Log Path Demo"
+                description="Demo for log path operation"
+                id="LogPathDemoAction">
+            <add-to-group
+                    group-id="ToolsMenu"
+                    relative-to-action="GenerateJavadoc"
+                    anchor="after"/>
+        </action>
+
+        <!-- 配置Action展示位置：项目视图右键菜单 -->
+        <action class="com.zach.plugin.action.PushFileChangedAction"
+                id="PushFileChangedAction"
+                text="Sync Content To Agent"
+                description="Sync Content To Method Interceptor Agent">
+
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+
+            <!--在打开的编辑框中注册-->
+            <add-to-group
+                    group-id="EditorPopupMenu"
+                    anchor="first"/>
+        </action>
+
+        <action
+                id="MethodContextAction"
+                class="com.zach.plugin.action.MethodContextAction"
+                text="显示方法信息"
+                description="展示选中方法的详细信息">
+            <!--在打开的编辑框中注册-->
+            <add-to-group
+                    group-id="EditorPopupMenu"
+                    anchor="first"/>
+        </action>
+    </actions>
+</idea-plugin>
