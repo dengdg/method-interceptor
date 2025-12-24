@@ -2,6 +2,10 @@ package com.zach.store;
 
 import java.io.File;
 
+/**
+ * 存储策略
+ * @author zach_salt
+ */
 public interface IStorage<T> {
 
     /**

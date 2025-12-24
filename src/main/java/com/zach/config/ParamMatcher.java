@@ -3,6 +3,11 @@ package com.zach.config;
 
 import java.io.Serializable;
 
+/**
+ * 参数匹配
+ *
+ * @author zach_salt
+ */
 public class ParamMatcher implements Serializable {
     // 实现Serializable
 

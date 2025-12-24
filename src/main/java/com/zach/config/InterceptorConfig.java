@@ -20,6 +20,7 @@ public class InterceptorConfig implements Serializable {
     // 目标方法名（支持通配符 *）
     private String targetMethod;
     // 参数匹配规则（null 表示不限制参数）
+    // @XCollection(elementTypes = ParamMatcher.class, style = XCollection.Style.v2)
     private List<ParamMatcher> paramMatchers;
     // Mock 返回数据（支持基本类型、字符串、JSON 格式对象）
     private String mockResult;

@@ -1,26 +1,19 @@
 package com.zach.plugin;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.intellij.execution.ExecutionException;
 import com.intellij.execution.JavaRunConfigurationBase;
 import com.intellij.execution.RunConfigurationExtension;
 import com.intellij.execution.configurations.JavaParameters;
 import com.intellij.execution.configurations.RunConfigurationBase;
 import com.intellij.execution.configurations.RunnerSettings;
-import com.intellij.notification.NotificationType;
 import com.intellij.openapi.application.PathManager;
 import com.intellij.openapi.project.Project;
 import com.zach.agent.AgentJarManager;
 import com.zach.config.InterceptorConfig;
-import com.zach.utils.NotifiyUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
-import java.nio.file.Files;
 import java.util.List;
-
-import static com.zach.agent.AgentJarManager.writeConfigsToTemp;
 
 /**
  * Java的Run应用时的扩展

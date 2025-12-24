@@ -1,6 +1,5 @@
+
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-import org.gradle.kotlin.dsl.annotationProcessor
-import org.gradle.kotlin.dsl.compileOnly
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 
 plugins {
@@ -196,6 +195,8 @@ tasks {
         // 添加该类内容，执行时，Info日志也不会输出在Console中，只有WARN、ERROR类型的日志才会在Console中展示
 //        jvmArgs("-Didea.consoles.logger.level=INFO")
 //        jvmArgs("-Didea.log.level=INFO")
+        jvmArgs("-Dfile.encoding=UTF-8")
+        jvmArgs("-Dconsole.encoding=UTF-8")
 
     }
 

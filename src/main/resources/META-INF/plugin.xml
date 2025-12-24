@@ -98,8 +98,8 @@
         <action
                 id="MethodContextAction"
                 class="com.zach.plugin.action.MethodContextAction"
-                text="显示方法信息"
-                description="展示选中方法的详细信息">
+                text="Add To Method interceptor"
+                description="添加方法到方法拦截">
             <!--在打开的编辑框中注册-->
             <add-to-group
                     group-id="EditorPopupMenu"

@@ -1,15 +1,29 @@
 package com.zach.plugin.action;
 
 import cn.hutool.core.util.StrUtil;
-import com.intellij.openapi.actionSystem.*;
+import cn.hutool.json.JSONUtil;
+import com.intellij.notification.NotificationType;
+import com.intellij.openapi.actionSystem.AnAction;
+import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.actionSystem.PlatformDataKeys;
+import com.intellij.openapi.actionSystem.Presentation;
+import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.ui.Messages;
 import com.intellij.psi.*;
 import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.psi.util.PsiUtilBase;
+import com.zach.config.InterceptorConfig;
+import com.zach.config.MatchType;
+import com.zach.config.ParamMatcher;
+import com.zach.plugin.InterceptorConfigurableState;
+import com.zach.utils.NotifiyUtils;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * 在Method时，Contex Action
@@ -31,7 +45,9 @@ public class MethodContextAction extends AnAction {
         // 1. 获取上下文（项目、编辑器）
         Project project = e.getProject();
         Editor editor = e.getData(PlatformDataKeys.EDITOR);
-        if (project == null || editor == null) return;
+        if (project == null || editor == null) {
+            return;
+        }
 
         // 2. 提交文档（避免Psi树与文档不同步）
         PsiDocumentManager.getInstance(project).commitAllDocuments();
@@ -60,41 +76,89 @@ public class MethodContextAction extends AnAction {
 
         PsiParameterList parameterList = method.getParameterList();
         int parametersCount = parameterList.getParametersCount();
+        List<ParamMatcher> paramMatchers = new ArrayList<>();
         for (int i = 0; i < parametersCount; i++) {
+
             PsiParameter parameter = parameterList.getParameter(i);
             if (parameter != null) {
                 LOG.warn(StrUtil.format("Method Params Idx: {}, type: {}", i, parameter.getType().getCanonicalText()));
             }
+
+            ParamMatcher paramMatcher = new ParamMatcher();
+            paramMatcher.setParamIndex(i);
+            if (parameter != null) {
+                paramMatcher.setMatchValue(parameter.getType().getCanonicalText());
+            }
+            paramMatcher.setMatchType(MatchType.EQUALS);
+
+            paramMatchers.add(paramMatcher);
         }
 
         String canonicalText = method.getReturnType().getCanonicalText();
         LOG.warn("Return Type: " + canonicalText);
 
-        Messages.showInfoMessage(project, methodInfo, "方法信息");
-    }
+        InterceptorConfigurableState safeInstance = InterceptorConfigurableState.getSafeInstance(project);
 
-    // 动态更新Action的显示状态（是否可见、可用）
+        List<InterceptorConfig> savedConfigs = safeInstance.getState().getSavedConfigs();
+
+
+        InterceptorConfig config = new InterceptorConfig();
+        config.setTargetClass(method.getContainingClass().getQualifiedName());
+        config.setTargetMethod(method.getName());
+        config.setParamMatchers(paramMatchers);
+        config.setMockResult("555");
+        config.setResultType(canonicalText);
+        config.setEnabled(true);
+
+        boolean anyMatch = savedConfigs.stream().anyMatch(item ->
+                Objects.equals(item.getTargetClass(), config.getTargetClass()) &&
+                        Objects.equals(item.getTargetMethod(), config.getTargetMethod()) &&
+                        Objects.equals(item.getResultType(), config.getResultType())
+        );
+
+        if (!anyMatch) {
+            savedConfigs.add(config);
+            LOG.warn(StrUtil.format("config: [{}] added", JSONUtil.toJsonStr(config)));
+        } else {
+            LOG.warn(StrUtil.format("config: [{}] being", JSONUtil.toJsonStr(config)));
+        }
+
+        NotifiyUtils.showNotification(project, "方法信息", methodInfo, NotificationType.WARNING);
+
+    }
     @Override
     public void update(@NotNull AnActionEvent e) {
         Presentation presentation = e.getPresentation();
-        // 默认隐藏
         presentation.setVisible(false);
         presentation.setEnabled(false);
 
-        // 1. 获取上下文
         Project project = e.getProject();
         Editor editor = e.getData(PlatformDataKeys.EDITOR);
         if (project == null || editor == null) {
             return;
         }
 
-        // 2. 提交文档并获取PsiMethod
-        PsiDocumentManager.getInstance(project).commitAllDocuments();
-        PsiElement element = PsiUtilBase.getElementAtCaret(editor);
-        PsiMethod method = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
+        // ✅ 使用 ReadAction.compute() 同步获取结果
+        Boolean inMethod = ReadAction.compute(() -> {
+            try {
+                // 尽量避免 commitAllDocuments()（除非必要）
+                PsiFile psiFile = PsiDocumentManager.getInstance(project).getPsiFile(editor.getDocument());
+                if (psiFile == null) return false;
 
-        // 3. 如果是方法，显示并启用Action
-        if (method != null) {
+                int offset = editor.getCaretModel().getOffset();
+                PsiElement element = psiFile.findElementAt(offset);
+                if (element == null) return false;
+
+                PsiMethod method = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
+                return method != null;
+            } catch (Exception ex) {
+                // 安全降级：任何异常都视为不在方法中
+                return false;
+            }
+        });
+
+        // ✅ 在 update() 主线程中设置 UI（安全！）
+        if (Boolean.TRUE.equals(inMethod)) {
             presentation.setVisible(true);
             presentation.setEnabled(true);
         }
